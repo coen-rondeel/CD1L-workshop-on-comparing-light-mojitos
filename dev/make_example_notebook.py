@@ -1,0 +1,119 @@
+"""Generate the example notebook from the main notebook, for development only.
+
+``dev/sobhb_comparison_example.ipynb`` is generated: do not edit it. Edit the main
+notebook ``sobhb_comparison.ipynb`` and rerun this script, so that the two stay in step.
+
+The copy differs from the main notebook in the settings cell (the code cell with id
+``cell-04``) by three text replacements:
+
+1. The imports gain ``import sys``.
+2. The import of ``utils.py`` is preceded by a ``sys.path`` entry for the folder above
+   ``dev/``, so that the copy finds the helpers there.
+3. The data paths point one folder up, at the fictitious example submissions
+   ``data/sobhb_example`` and the example catalogue.
+
+The copy holds no outputs and no execution counts, every cell has empty metadata, and
+the notebook metadata keeps only ``kernelspec`` and ``language_info``. Cell ids, cell
+types, all other sources and their order stay as in the main notebook. Run it in the
+workshop environment:
+
+    uv run python dev/make_example_notebook.py
+"""
+
+import argparse
+from pathlib import Path
+
+import nbformat
+
+WORKSHOP_DIRECTORY = Path(__file__).resolve().parents[1]
+DEFAULT_NOTEBOOK = WORKSHOP_DIRECTORY / "sobhb_comparison.ipynb"
+DEFAULT_OUTPUT = WORKSHOP_DIRECTORY / "dev" / "sobhb_comparison_example.ipynb"
+
+SETTINGS_CELL_ID = "cell-04"
+KEPT_NOTEBOOK_METADATA = ("kernelspec", "language_info")
+
+# * Pairs of (old text, new text); each old text occurs once in the settings cell.
+REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    (
+        "import math\nimport warnings\n",
+        "import math\nimport sys\nimport warnings\n",
+    ),
+    (
+        "# The helpers of utils.py (reading, plots, row selectors); "
+        "keep it next to the notebook.\n"
+        "from utils import (\n",
+        "# The helpers of utils.py (reading, plots, row selectors), "
+        "one folder above dev/.\n"
+        "sys.path.insert(0, str(Path.cwd().parent))\n"
+        "from utils import (\n",
+    ),
+    (
+        'DATA_DIRECTORY = Path("data")\n'
+        'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb"\n'
+        "# Set the catalogue path to None to switch the injection overlay off.\n"
+        "CATALOGUE_PATH = (\n"
+        '    DATA_DIRECTORY / "catalogues" / '
+        '"sobhb_cat_mojito_lite_processed_MT.hdf5"\n'
+        ")\n",
+        "# This copy reads the fictitious example submissions and catalogue.\n"
+        'DATA_DIRECTORY = Path("../data")\n'
+        'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb_example"\n'
+        "# Set the catalogue path to None to switch the injection overlay off.\n"
+        'CATALOGUE_PATH = DATA_DIRECTORY / "catalogues" / '
+        '"sobhb_example_catalogue.hdf5"\n',
+    ),
+)
+
+
+def apply_replacements(source: str) -> str:
+    """Return the settings cell with every replacement applied exactly once."""
+    for old_text, new_text in REPLACEMENTS:
+        occurrences = source.count(old_text)
+        if occurrences != 1:
+            raise SystemExit(
+                f"Expected the text below once in cell {SETTINGS_CELL_ID}, "
+                f"found it {occurrences} times:\n{old_text}"
+            )
+        source = source.replace(old_text, new_text)
+    return source
+
+
+def make_example_notebook(notebook_path: Path, output_path: Path) -> None:
+    """Read the main notebook, adapt its settings cell and write the example copy."""
+    notebook = nbformat.read(notebook_path, as_version=4)
+    settings_cells = [
+        cell
+        for cell in notebook.cells
+        if cell.cell_type == "code" and cell.get("id") == SETTINGS_CELL_ID
+    ]
+    if len(settings_cells) != 1:
+        raise SystemExit(f"Expected one code cell with id {SETTINGS_CELL_ID}.")
+    settings_cells[0].source = apply_replacements(settings_cells[0].source)
+    for cell in notebook.cells:
+        cell.metadata = nbformat.NotebookNode()
+        if cell.cell_type == "code":
+            cell.outputs = []
+            cell.execution_count = None
+    notebook.metadata = nbformat.NotebookNode(
+        {
+            key: notebook.metadata[key]
+            for key in KEPT_NOTEBOOK_METADATA
+            if key in notebook.metadata
+        }
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    nbformat.write(notebook, output_path)
+
+
+def main() -> None:
+    """Write the example notebook."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--notebook", type=Path, default=DEFAULT_NOTEBOOK)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    arguments = parser.parse_args()
+    make_example_notebook(arguments.notebook, arguments.output)
+    print(f"Wrote {arguments.output}")
+
+
+if __name__ == "__main__":
+    main()

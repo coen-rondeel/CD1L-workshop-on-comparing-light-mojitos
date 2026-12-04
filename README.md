@@ -1,0 +1,93 @@
+# CD1L workshop: comparing global-fit posteriors
+
+Notebooks for a first look at the submissions of the LISA common dataset Mojito Light (CD1L).
+They compare the posteriors that different global fits found for the same sources, with the
+package [mixed-signals](https://github.com/coen-rondeel/mixed-signals).
+
+| Notebook | Sources |
+| --- | --- |
+| `sobhb_comparison.ipynb` | Stellar-origin binary black holes (SOBHBs) |
+| `emri_comparison.ipynb` | Extreme mass-ratio inspirals (EMRIs), to follow |
+
+Each notebook runs the analysis section by section: matching the sources across submissions,
+plots side by side, how Gaussian each posterior is, whitening, and the comparison metrics.
+
+## Install
+
+You need Python 3.12 or later; JAX runs on the CPU. With [uv](https://docs.astral.sh/uv/):
+
+```bash
+uv sync
+uv run jupyter lab
+```
+
+Without uv, `requirements.txt` holds the same versions:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter lab
+```
+
+Both pin mixed-signals and ott-jax to commits on GitHub. A plain install of mixed-signals from
+GitHub would take ott-jax 0.6.0 from PyPI instead of the commit that mixed-signals is tested with.
+
+## Data
+
+TODO: where to download the Mojito Light submissions and the injection catalogues.
+
+Since the data is not public yet, you will have to copy the data to your workspace making 
+sure the following stucture is kept. Put the files under `data/`:
+
+```text
+data/
+├── catalogues/
+│   ├── sobhb_cat_mojito_lite_processed_MT.hdf5
+│   └── emri_cat_mojito_lite_processed_MT.hdf5
+└── sobhb/
+    └── <global fit>/
+        ├── <index file>.h5
+        └── <posterior folder>/<posterior file>.h5
+```
+
+Each folder in `data/sobhb/` is one submission, named after its global fit. The index file holds
+the detection table `sources/detection`, whose column `posterior_file` names the posterior files
+relative to the index file. The catalogues are optional: they add the injected values to the plots
+and let Section 1 check the source labels that each submission recorded.
+
+The repository ships fictitious example data: three submissions in `data/sobhb_example/` and
+the catalogue `data/catalogues/sobhb_example_catalogue.hdf5`. They describe no LISA data set.
+`dev/sobhb_comparison_example.ipynb` runs the SOBHB notebook on them, so the analysis can be
+tried before the real files arrive. On a laptop CPU, this run takes about 24 minutes, mostly in
+Sections 3 and 5.
+
+## For developers
+
+`dev/` holds tools for the developers of the workshop; participants do not need them.
+
+- `dev/make_sobhb_example_catalogue.py` writes the example catalogue from values set by hand
+  inside the run 2 prior.
+- `dev/make_sobhb_standins.py` writes synthetic SOBHB submissions in the level-2 layout into
+  `data/sobhb_example/`, centred on the example catalogue. They hold planted problems, listed in
+  the docstring of the script.
+- `dev/make_example_notebook.py` writes `dev/sobhb_comparison_example.ipynb` from
+  `sobhb_comparison.ipynb`. The copy reads the example data and differs only in its settings
+  cell, so edit the main notebook and run the script again; do not edit the copy.
+
+`utils.py` holds the helper functions of the notebooks: they read the submissions, draw the
+plots behind the dropdowns and build the row selectors. The notebooks import it, so it must stay
+next to them. The steps of the analysis stay in the notebook cells.
+
+The notebooks are kept without outputs. Clear them before a commit:
+
+```bash
+uv run jupyter nbconvert --clear-output --inplace \
+    --ClearMetadataPreprocessor.enabled=True \
+    --ClearMetadataPreprocessor.preserve_nb_metadata_mask=kernelspec \
+    --ClearMetadataPreprocessor.preserve_nb_metadata_mask=language_info \
+    *.ipynb dev/*.ipynb
+```
+
+The metadata options also remove the saved widget state, which holds rendered plots, and the
+execution timings of the cells; `--clear-output` alone keeps both.

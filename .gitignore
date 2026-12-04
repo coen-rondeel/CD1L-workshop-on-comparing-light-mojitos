@@ -1,0 +1,12 @@
+# Data stay out of git, apart from the fictitious example submissions and catalogue.
+data/*
+!data/sobhb_example/
+!data/catalogues/
+data/catalogues/*
+!data/catalogues/sobhb_example_catalogue.hdf5
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+.vscode/
+executed/

@@ -1,0 +1,35 @@
+[project]
+name = "cd1l-workshop"
+version = "0.1.0"
+description = "Workshop notebooks that compare the global-fit posteriors of the LISA common dataset Mojito Light (CD1L)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # * The report extra brings cantuccio for the corner plot and marimo, which mixed_signals.report imports.
+    "mixed-signals[gw,hdf5,report]",
+    # * A plain install of mixed-signals from git ignores its own tool.uv.sources, so ott-jax is pinned here too.
+    "ott-jax",
+    "h5py",
+    "numpy",
+    "polars",
+    "matplotlib",
+    "ipywidgets",
+    "tqdm",
+    "jupyterlab",
+    "ipykernel",
+]
+
+[tool.uv]
+# * The folder holds notebooks, not an installable package.
+package = false
+
+[tool.uv.sources]
+mixed-signals = { git = "https://github.com/coen-rondeel/mixed-signals", rev = "6d21e2f7ac8f05e4b172254a11032ebd1ec3f618" }
+ott-jax = { git = "https://github.com/ott-jax/ott", rev = "36338c94707002772f2392ffa0a3acf11ab23857" }
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "C4", "N", "NPY", "RUF", "SIM"]
