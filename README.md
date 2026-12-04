@@ -37,8 +37,8 @@ GitHub would take ott-jax 0.6.0 from PyPI instead of the commit that mixed-signa
 
 TODO: where to download the Mojito Light submissions and the injection catalogues.
 
-Since the data is not public yet, you will have to copy the data to your workspace making 
-sure the following stucture is kept. Put the files under `data/`:
+Since the data is not public yet, you will have to copy the data to your workspace making
+sure the following structure is kept. Put the files under `data/`:
 
 ```text
 data/
