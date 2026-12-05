@@ -7,6 +7,7 @@ package [mixed-signals](https://github.com/coen-rondeel/mixed-signals).
 | Notebook | Sources |
 | --- | --- |
 | `sobhb_comparison.ipynb` | Stellar-origin binary black holes (SOBHBs) |
+| `mbhb_comparison.ipynb` | Massive black-hole binaries (MBHBs) |
 | `emri_comparison.ipynb` | Extreme mass-ratio inspirals (EMRIs), to follow |
 
 Each notebook runs the analysis section by section: matching the sources across submissions,
@@ -44,17 +45,22 @@ sure the following structure is kept. Put the files under `data/`:
 data/
 ├── catalogues/
 │   ├── sobhb_cat_mojito_lite_processed_MT.hdf5
+│   ├── mbhb_cat_mojito_lite_processed_MT_rounding_fixed.hdf5
 │   └── emri_cat_mojito_lite_processed_MT.hdf5
-└── sobhb/
+├── sobhb/
+│   └── <global fit>/
+│       ├── <index file>.h5
+│       └── <posterior folder>/<posterior file>.h5
+└── mbhb/
     └── <global fit>/
         ├── <index file>.h5
         └── <posterior folder>/<posterior file>.h5
 ```
 
-Each folder in `data/sobhb/` is one submission, named after its global fit. The index file holds
-the detection table `sources/detection`, whose column `posterior_file` names the posterior files
-relative to the index file. The catalogues are optional: they add the injected values to the plots
-and let Section 1 check the source labels that each submission recorded.
+Each folder in `data/sobhb/` and `data/mbhb/` is one submission, named after its global fit. The
+index file holds the detection table `sources/detection`, whose column `posterior_file` names the
+posterior files relative to the index file. The catalogues are optional: they add the injected
+values to the plots and let Section 1 check the source labels that each submission recorded.
 
 The repository ships fictitious example data: three submissions in `data/sobhb_example/` and
 the catalogue `data/catalogues/sobhb_example_catalogue.hdf5`. They describe no LISA data set.
@@ -72,8 +78,8 @@ Sections 3 and 5.
   `data/sobhb_example/`, centred on the example catalogue. They hold planted problems, listed in
   the docstring of the script.
 - `dev/make_example_notebook.py` writes `dev/sobhb_comparison_example.ipynb` from
-  `sobhb_comparison.ipynb`. The copy reads the example data and differs only in its settings
-  cell, so edit the main notebook and run the script again; do not edit the copy.
+  `sobhb_comparison.ipynb`. The copy reads the example data and differs only in its download
+  and settings cells, so edit the main notebook and run the script again; do not edit the copy.
 
 `utils.py` holds the helper functions of the notebooks: they read the submissions, draw the
 plots behind the dropdowns and build the row selectors. The notebooks import it, so it must stay
