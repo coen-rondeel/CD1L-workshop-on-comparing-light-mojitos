@@ -24,6 +24,8 @@ from matplotlib.text import Text
 from mixed_signals.core.samples import SampleSet, unwrap_about, weighted_covariance
 from mixed_signals.core.space import Parameter, ParamSpace
 from mixed_signals.core.topology import Topology
+from mixed_signals.gw.lisa import LisaSources, SkyFrame
+from mixed_signals.gw.lisa.conventions import rename_to_frame
 from mixed_signals.prng import derive_key
 from mixed_signals.report.corner import OVERVIEW_LIMIT, corner_plot, overview_factor
 from mixed_signals.report.figures import null_histograms
@@ -33,6 +35,11 @@ from tqdm.auto import tqdm
 # --------------------------------------------------------------------------------------
 # Reading the submissions
 # --------------------------------------------------------------------------------------
+
+# Columns that hold the posterior file of a source; the first is the level-2 name.
+POSTERIOR_PATH_COLUMNS = ("posterior_file", "posterior_id")
+# Log fields of a posterior table; they belong to every source type.
+LOG_FIELDS = ("loglikelihood", "logprior")
 
 
 @dataclass(frozen=True)
@@ -114,6 +121,10 @@ def read_detection_table(index_path: Path) -> pl.DataFrame:
 def read_submission(folder: Path) -> Submission:
     """Read the detection table and the posteriors of the sources it lists.
 
+    The detection column `posterior_file` holds the path of each posterior file,
+    relative to the index file. Some submissions name that column `posterior_id`,
+    which is read when `posterior_file` is absent.
+
     Args:
         folder: The folder of one submission.
 
@@ -123,15 +134,25 @@ def read_submission(folder: Path) -> Submission:
     Raises:
         FileNotFoundError: If the folder has no index file, or a posterior file
             that the table names does not exist.
-        KeyError: If a posterior file has no dataset for a listed source.
+        KeyError: If the detection table has neither column of the posterior
+            files, or a posterior file has no dataset for a listed source.
     """
     index_path = find_index_file(folder)
     detections = read_detection_table(index_path)
+    column = next(
+        (name for name in POSTERIOR_PATH_COLUMNS if name in detections.columns), None
+    )
+    if column is None:
+        wanted = " or ".join(repr(name) for name in POSTERIOR_PATH_COLUMNS)
+        raise KeyError(
+            f"submission {folder.name!r}: the detection table needs the column"
+            f" {wanted}, and has {detections.columns}"
+        )
     # The posterior files are named relative to the index file.
     paths = {
         source: index_path.parent / posterior_file
         for source, posterior_file in zip(
-            detections["source_id"], detections["posterior_file"], strict=True
+            detections["source_id"], detections[column], strict=True
         )
     }
     posteriors = {}
@@ -156,6 +177,53 @@ def read_submission(folder: Path) -> Submission:
         detections,
         {source: posteriors[source] for source in paths},
     )
+
+
+def split_extra_fields(
+    holder_class: type[LisaSources], posteriors: Mapping[str, np.ndarray]
+) -> tuple[dict[str, np.ndarray], list[str]]:
+    """Remove the fields that are not parameters of a source type from the tables.
+
+    The holders of `mixed_signals.gw.lisa` refuse unknown fields, and refuse a
+    non-numeric field before their `ignore` list applies. A field belongs to the
+    source type when it is a log field, the name of a parameter in either sky
+    frame, or an alias of the type. A field of the other sky frame stays, so that
+    the holder itself raises its `ConventionError` about the frame.
+
+    Args:
+        holder_class: The holder class of the source type, such as
+            `StellarOriginBinaryBlackHoles`.
+        posteriors: The structured array of draws of every source, by source id.
+
+    Returns:
+        The posteriors without their extra fields, with the same source ids in
+        the same order, and the sorted names of the extra fields over all
+        sources, each once. A table with extra fields becomes a packed copy that
+        keeps the order, dtype and values of its other fields; a table without
+        them is returned as it is. The input arrays are never modified.
+    """
+    type_fields = {*LOG_FIELDS, *holder_class.alias_table}
+    for spec in holder_class.parameter_specs:
+        type_fields.update(rename_to_frame(spec.name, frame) for frame in SkyFrame)
+    reduced = {}
+    extra_names: set[str] = set()
+    for source, table in posteriors.items():
+        names = table.dtype.names or ()
+        extra = {name for name in names if name not in type_fields}
+        extra_names |= extra
+        if not extra:
+            reduced[source] = table
+            continue
+        # Copy field by field: a list of names would keep the padding of the full
+        # table, and an empty list would select no rows.
+        kept = [name for name in names if name not in extra]
+        packed = np.empty(
+            table.shape, dtype=[(name, table.dtype[name]) for name in kept]
+        )
+        for name in kept:
+            packed[name] = table[name]
+        reduced[source] = packed
+    return reduced, sorted(extra_names)
 
 
 # --------------------------------------------------------------------------------------
