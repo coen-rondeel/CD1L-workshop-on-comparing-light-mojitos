@@ -8,7 +8,7 @@ package [mixed-signals](https://github.com/coen-rondeel/mixed-signals).
 | --- | --- |
 | `sobhb_comparison.ipynb` | Stellar-origin binary black holes (SOBHBs) |
 | `mbhb_comparison.ipynb` | Massive black-hole binaries (MBHBs) |
-| `emri_comparison.ipynb` | Extreme mass-ratio inspirals (EMRIs), to follow |
+| `emri_comparison.ipynb` | Extreme mass-ratio inspirals (EMRIs) |
 
 Each notebook runs the analysis section by section: matching the sources across submissions,
 plots side by side, how Gaussian each posterior is, whitening, and the comparison metrics.
@@ -51,16 +51,21 @@ data/
 │   └── <global fit>/
 │       ├── <index file>.h5
 │       └── <posterior folder>/<posterior file>.h5
-└── mbhb/
+├── mbhb/
+│   └── <global fit>/
+│       ├── <index file>.h5
+│       └── <posterior folder>/<posterior file>.h5
+└── emri/
     └── <global fit>/
         ├── <index file>.h5
         └── <posterior folder>/<posterior file>.h5
 ```
 
-Each folder in `data/sobhb/` and `data/mbhb/` is one submission, named after its global fit. The
-index file holds the detection table `sources/detection`, whose column `posterior_file` names the
-posterior files relative to the index file. The catalogues are optional: they add the injected
-values to the plots and let Section 1 check the source labels that each submission recorded.
+Each folder in `data/sobhb/`, `data/mbhb/` and `data/emri/` is one submission, named after its
+global fit. The index file holds the detection table `sources/detection`, whose column
+`posterior_file` names the posterior files relative to the index file. The catalogues are optional:
+they add the injected values to the plots and let Section 1 check the source labels that each
+submission recorded.
 
 The repository ships fictitious example data: three submissions in `data/sobhb_example/` and
 the catalogue `data/catalogues/sobhb_example_catalogue.hdf5`. They describe no LISA data set.
