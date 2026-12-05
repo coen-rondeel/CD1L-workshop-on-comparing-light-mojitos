@@ -3,14 +3,19 @@
 ``dev/sobhb_comparison_example.ipynb`` is generated: do not edit it. Edit the main
 notebook ``sobhb_comparison.ipynb`` and rerun this script, so that the two stay in step.
 
-The copy differs from the main notebook in the settings cell (the code cell with id
-``cell-04``) by three text replacements:
+The copy differs from the main notebook in two cells, by four text replacements. In the
+settings cell (the code cell with id ``cell-04``):
 
 1. The imports gain ``import sys``.
 2. The import of ``utils.py`` is preceded by a ``sys.path`` entry for the folder above
    ``dev/``, so that the copy finds the helpers there.
 3. The data paths point one folder up, at the fictitious example submissions
    ``data/sobhb_example`` and the example catalogue.
+
+In the download cell (the markdown cell with id ``cell-02``):
+
+4. The TODO line about where to download the submissions is replaced by a sentence that
+   says the example data is pre-generated, so that the reader can skip the step.
 
 The copy holds no outputs and no execution counts, every cell has empty metadata, and
 the notebook metadata keeps only ``kernelspec`` and ``language_info``. Cell ids, cell
@@ -29,49 +34,62 @@ WORKSHOP_DIRECTORY = Path(__file__).resolve().parents[1]
 DEFAULT_NOTEBOOK = WORKSHOP_DIRECTORY / "sobhb_comparison.ipynb"
 DEFAULT_OUTPUT = WORKSHOP_DIRECTORY / "dev" / "sobhb_comparison_example.ipynb"
 
-SETTINGS_CELL_ID = "cell-04"
 KEPT_NOTEBOOK_METADATA = ("kernelspec", "language_info")
 
-# * Pairs of (old text, new text); each old text occurs once in the settings cell.
-REPLACEMENTS: tuple[tuple[str, str], ...] = (
-    (
-        "import math\nimport warnings\n",
-        "import math\nimport sys\nimport warnings\n",
+# * The type of each cell that gets replacements; the cell must have this type.
+CELL_TYPES = {"cell-02": "markdown", "cell-04": "code"}
+
+# * Pairs of (old text, new text) per cell id; each old text occurs once in its cell.
+REPLACEMENTS: dict[str, tuple[tuple[str, str], ...]] = {
+    # TODO: update the old text of cell-02 when the main notebook has the real download
+    # instructions; the script then stops, which is intended.
+    "cell-02": (
+        (
+            "TODO: where to download the Mojito Light SOBHB submissions "
+            "and the injection catalogue.\n",
+            "Since the example data is pre-generated, you can ignore this step.\n",
+        ),
     ),
-    (
-        "# The helpers of utils.py (reading, plots, row selectors); "
-        "keep it next to the notebook.\n"
-        "from utils import (\n",
-        "# The helpers of utils.py (reading, plots, row selectors), "
-        "one folder above dev/.\n"
-        "sys.path.insert(0, str(Path.cwd().parent))\n"
-        "from utils import (\n",
+    "cell-04": (
+        (
+            "import math\nimport warnings\n",
+            "import math\nimport sys\nimport warnings\n",
+        ),
+        (
+            "# The helpers of utils.py (reading, plots, row selectors); "
+            "keep it next to the notebook.\n"
+            "from utils import (\n",
+            "# The helpers of utils.py (reading, plots, row selectors), "
+            "one folder above dev/.\n"
+            "sys.path.insert(0, str(Path.cwd().parent))\n"
+            "from utils import (\n",
+        ),
+        (
+            'DATA_DIRECTORY = Path("data")\n'
+            'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb"\n'
+            "# Set the catalogue path to None to switch the injection overlay off.\n"
+            "CATALOGUE_PATH = (\n"
+            '    DATA_DIRECTORY / "catalogues" / '
+            '"sobhb_cat_mojito_lite_processed_MT.hdf5"\n'
+            ")\n",
+            "# This copy reads the fictitious example submissions and catalogue.\n"
+            'DATA_DIRECTORY = Path("../data")\n'
+            'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb_example"\n'
+            "# Set the catalogue path to None to switch the injection overlay off.\n"
+            'CATALOGUE_PATH = DATA_DIRECTORY / "catalogues" / '
+            '"sobhb_example_catalogue.hdf5"\n',
+        ),
     ),
-    (
-        'DATA_DIRECTORY = Path("data")\n'
-        'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb"\n'
-        "# Set the catalogue path to None to switch the injection overlay off.\n"
-        "CATALOGUE_PATH = (\n"
-        '    DATA_DIRECTORY / "catalogues" / '
-        '"sobhb_cat_mojito_lite_processed_MT.hdf5"\n'
-        ")\n",
-        "# This copy reads the fictitious example submissions and catalogue.\n"
-        'DATA_DIRECTORY = Path("../data")\n'
-        'SUBMISSIONS_DIRECTORY = DATA_DIRECTORY / "sobhb_example"\n'
-        "# Set the catalogue path to None to switch the injection overlay off.\n"
-        'CATALOGUE_PATH = DATA_DIRECTORY / "catalogues" / '
-        '"sobhb_example_catalogue.hdf5"\n',
-    ),
-)
+}
 
 
-def apply_replacements(source: str) -> str:
-    """Return the settings cell with every replacement applied exactly once."""
-    for old_text, new_text in REPLACEMENTS:
+def apply_replacements(cell_id: str, source: str) -> str:
+    """Return the source of a cell with its replacements applied exactly once."""
+    for old_text, new_text in REPLACEMENTS[cell_id]:
         occurrences = source.count(old_text)
         if occurrences != 1:
             raise SystemExit(
-                f"Expected the text below once in cell {SETTINGS_CELL_ID}, "
+                f"Expected the text below once in cell {cell_id}, "
                 f"found it {occurrences} times:\n{old_text}"
             )
         source = source.replace(old_text, new_text)
@@ -79,16 +97,17 @@ def apply_replacements(source: str) -> str:
 
 
 def make_example_notebook(notebook_path: Path, output_path: Path) -> None:
-    """Read the main notebook, adapt its settings cell and write the example copy."""
+    """Read the main notebook, adapt the cells named in REPLACEMENTS, write the copy."""
     notebook = nbformat.read(notebook_path, as_version=4)
-    settings_cells = [
-        cell
-        for cell in notebook.cells
-        if cell.cell_type == "code" and cell.get("id") == SETTINGS_CELL_ID
-    ]
-    if len(settings_cells) != 1:
-        raise SystemExit(f"Expected one code cell with id {SETTINGS_CELL_ID}.")
-    settings_cells[0].source = apply_replacements(settings_cells[0].source)
+    for cell_id, cell_type in CELL_TYPES.items():
+        matching_cells = [
+            cell
+            for cell in notebook.cells
+            if cell.cell_type == cell_type and cell.get("id") == cell_id
+        ]
+        if len(matching_cells) != 1:
+            raise SystemExit(f"Expected one {cell_type} cell with id {cell_id}.")
+        matching_cells[0].source = apply_replacements(cell_id, matching_cells[0].source)
     for cell in notebook.cells:
         cell.metadata = nbformat.NotebookNode()
         if cell.cell_type == "code":
