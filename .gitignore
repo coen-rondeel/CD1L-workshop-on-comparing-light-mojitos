@@ -10,3 +10,12 @@ __pycache__/
 .DS_Store
 .vscode/
 executed/
+# The MBHB and EMRI example sets stay local: their data fall under data/* above.
+dev/make_mbhb_example_catalogue.py
+dev/make_mbhb_standins.py
+dev/make_mbhb_example_notebook.py
+dev/mbhb_comparison_example.ipynb
+dev/make_emri_example_catalogue.py
+dev/make_emri_standins.py
+dev/make_emri_example_notebook.py
+dev/emri_comparison_example.ipynb
