@@ -253,7 +253,7 @@ requires-dist = [
     { name = "ipywidgets" },
     { name = "jupyterlab" },
     { name = "matplotlib" },
-    { name = "mixed-signals", extras = ["gw", "hdf5", "report"], git = "https://github.com/coen-rondeel/mixed-signals?rev=6d21e2f7ac8f05e4b172254a11032ebd1ec3f618" },
+    { name = "mixed-signals", extras = ["gw", "hdf5", "report"], git = "https://github.com/coen-rondeel/mixed-signals?rev=2a0637ea8d5eb37db2c3f72b254831aedbc22c24" },
     { name = "numpy" },
     { name = "ott-jax", git = "https://github.com/ott-jax/ott?rev=36338c94707002772f2392ffa0a3acf11ab23857" },
     { name = "polars" },
@@ -1683,7 +1683,7 @@ wheels = [
 [[package]]
 name = "mixed-signals"
 version = "0.1.0.dev0"
-source = { git = "https://github.com/coen-rondeel/mixed-signals?rev=6d21e2f7ac8f05e4b172254a11032ebd1ec3f618#6d21e2f7ac8f05e4b172254a11032ebd1ec3f618" }
+source = { git = "https://github.com/coen-rondeel/mixed-signals?rev=2a0637ea8d5eb37db2c3f72b254831aedbc22c24#2a0637ea8d5eb37db2c3f72b254831aedbc22c24" }
 dependencies = [
     { name = "equinox" },
     { name = "jax" },

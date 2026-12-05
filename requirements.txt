@@ -225,7 +225,7 @@ matplotlib-inline==0.2.2
     #   ipython
 mistune==3.4.0
     # via nbconvert
-mixed-signals @ git+https://github.com/coen-rondeel/mixed-signals@6d21e2f7ac8f05e4b172254a11032ebd1ec3f618
+mixed-signals @ git+https://github.com/coen-rondeel/mixed-signals@2a0637ea8d5eb37db2c3f72b254831aedbc22c24
     # via cd1l-workshop
 ml-dtypes==0.7.0
     # via

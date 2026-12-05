@@ -24,7 +24,7 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-mixed-signals = { git = "https://github.com/coen-rondeel/mixed-signals", rev = "6d21e2f7ac8f05e4b172254a11032ebd1ec3f618" }
+mixed-signals = { git = "https://github.com/coen-rondeel/mixed-signals", rev = "2a0637ea8d5eb37db2c3f72b254831aedbc22c24" }
 ott-jax = { git = "https://github.com/ott-jax/ott", rev = "36338c94707002772f2392ffa0a3acf11ab23857" }
 
 [tool.ruff]
