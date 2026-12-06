@@ -20,6 +20,15 @@ tested). JAX publishes no packages for Intel Macs, and two dependencies have no 
 Python 3.15 yet. JAX runs on the CPU, so no GPU is needed (GPU has not been tested). Both routes
 fetch mixed-signals and ott-jax from GitHub, so git must be installed.
 
+Start with cloning this repository locally to a specific folder:
+
+```bash
+git clone https://github.com/coen-rondeel/CD1L-workshop-on-comparing-light-mojitos.git cd1l_workshop
+cd cd1l_workshop
+```
+
+To keep your own changes on GitHub, fork the repository first and clone your fork instead. 
+
 With [uv](https://docs.astral.sh/uv/), one command builds the environment from the lock file.
 The file `.python-version` makes uv use Python 3.13, which it downloads if needed:
 
@@ -29,7 +38,8 @@ uv run jupyter lab
 ```
 
 Without uv, create the environment with Python 3.12 or 3.13 (check with `python3 --version`; the
-system Python of macOS is too old):
+system Python of macOS is too old). `requirements.txt` holds the same package versions as the
+lock file:
 
 ```bash
 python3.13 -m venv .venv
