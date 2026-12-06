@@ -15,18 +15,25 @@ plots side by side, how Gaussian each posterior is, whitening, and the compariso
 
 ## Install
 
-You need Python 3.12 or later; JAX runs on the CPU. With [uv](https://docs.astral.sh/uv/):
+You need Python 3.12 or 3.13 on a Mac with Apple silicon, Linux or Windows (only macOS has been
+tested). JAX publishes no packages for Intel Macs, and two dependencies have no packages for
+Python 3.15 yet. JAX runs on the CPU, so no GPU is needed (GPU has not been tested). Both routes
+fetch mixed-signals and ott-jax from GitHub, so git must be installed.
+
+With [uv](https://docs.astral.sh/uv/), one command builds the environment from the lock file.
+The file `.python-version` makes uv use Python 3.13, which it downloads if needed:
 
 ```bash
 uv sync
 uv run jupyter lab
 ```
 
-Without uv, `requirements.txt` holds the same versions:
+Without uv, create the environment with Python 3.12 or 3.13 (check with `python3 --version`; the
+system Python of macOS is too old):
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3.13 -m venv .venv
+source .venv/bin/activate  # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 jupyter lab
 ```
