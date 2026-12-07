@@ -53,7 +53,11 @@ GitHub would take ott-jax 0.6.0 from PyPI instead of the commit that mixed-signa
 
 ## Data
 
-TODO: where to download the Mojito Light submissions and the injection catalogues.
+Download the Mojito Light submissions from the folder
+[`Inputs_from_L2/run2`](https://nextcloud-dcc-fi-csc-okd-exchange1.2.rahtiapp.fi/apps/files/files/16991?dir=/l3c%20%282%29/Inputs_from_L2/run2)
+and the injection catalogues from the folder
+[`mojito_light_v1_0_0/catalogues`](https://nextcloud-dcc-fi-csc-okd-globalstorage1.2.rahtiapp.fi/apps/files/files/41717?dir=/brickmarket%20%282%29/mojito_light_v1_0_0/catalogues),
+both on Nextcloud. The links open only for accounts with access to these folders.
 
 Since the data is not public yet, you will have to copy the data to your workspace making
 sure the following structure is kept. Put the files under `data/`:

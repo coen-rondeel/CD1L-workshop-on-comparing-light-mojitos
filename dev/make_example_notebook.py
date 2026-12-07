@@ -14,7 +14,7 @@ settings cell (the code cell with id ``cell-04``):
 
 In the download cell (the markdown cell with id ``cell-02``):
 
-4. The TODO line about where to download the submissions is replaced by a sentence that
+4. The line about where to download the submissions is replaced by a sentence that
    says the example data is pre-generated, so that the reader can skip the step.
 
 The copy holds no outputs and no execution counts, every cell has empty metadata, and
@@ -41,12 +41,20 @@ CELL_TYPES = {"cell-02": "markdown", "cell-04": "code"}
 
 # * Pairs of (old text, new text) per cell id; each old text occurs once in its cell.
 REPLACEMENTS: dict[str, tuple[tuple[str, str], ...]] = {
-    # TODO: update the old text of cell-02 when the main notebook has the real download
-    # instructions; the script then stops, which is intended.
+    # ! The old text of cell-02 copies the download line of the main notebook verbatim;
+    # ! when that line changes, the script stops until this text follows.
     "cell-02": (
         (
-            "TODO: where to download the Mojito Light SOBHB submissions "
-            "and the injection catalogue.\n",
+            "Download the Mojito Light SOBHB submissions from the folder "
+            "[`Inputs_from_L2/run2`]"
+            "(https://nextcloud-dcc-fi-csc-okd-exchange1.2.rahtiapp.fi/apps/files/files/"
+            "16991?dir=/l3c%20%282%29/Inputs_from_L2/run2) "
+            "and the injection catalogue from the folder "
+            "[`mojito_light_v1_0_0/catalogues`]"
+            "(https://nextcloud-dcc-fi-csc-okd-globalstorage1.2.rahtiapp.fi/apps/files/files/"
+            "41717?dir=/brickmarket%20%282%29/mojito_light_v1_0_0/catalogues), "
+            "both on Nextcloud. The data is not public yet, so the links open only for "
+            "accounts with access to these folders.\n",
             "Since the example data is pre-generated, you can ignore this step.\n",
         ),
     ),
